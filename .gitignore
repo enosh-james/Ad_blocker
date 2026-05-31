@@ -1,0 +1,6 @@
+# Chrome extension dynamic metadata
+_metadata/
+
+# OS junk
+.DS_Store
+Thumbs.db

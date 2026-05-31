@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProShield Popup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+      --border: rgba(255, 255, 255, 0.08);
+      --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 360px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      overflow-x: hidden;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--surface-hover);
+      border-radius: 2px;
+    }
+
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .6; transform: scale(1.05); }
+    }
+
+    /* Headers */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-container {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .logo-container svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #fff, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .status-dot.paused {
+      background-color: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--green);
+    }
+
+    .status-text.paused {
+      color: var(--red);
+    }
+
+    /* Switch styling */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #334155;
+      transition: .2s ease;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s ease;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+    }
+
+    input:focus + .slider {
+      box-shadow: 0 0 1px var(--blue);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 72px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.15);
+      background-color: var(--surface-hover);
+    }
+
+    .card-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 4px;
+      background: linear-gradient(to right, #fff, #e2e8f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .privacy-score-value {
+      color: var(--blue);
+      background: none;
+      -webkit-text-fill-color: initial;
+      font-size: 22px;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Category toggles */
+    .category-section {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .category-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .category-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .category-row:first-child {
+      padding-top: 0;
+    }
+
+    .category-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .category-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .category-icon svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .category-label {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Current site section */
+    .site-section {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .site-domain {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 200px;
+    }
+
+    .site-stats {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .site-stats span {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .whitelist-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2));
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--red);
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font);
+      transition: all 0.2s ease;
+    }
+
+    .whitelist-btn.whitelisted {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.2));
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: var(--green);
+    }
+
+    .whitelist-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .dashboard-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font);
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+    }
+
+    .dashboard-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35);
+    }
+
+    .custom-rule-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .custom-rule-input {
+      flex: 1;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #fff;
+      padding: 8px 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .custom-rule-input:focus {
+      border-color: var(--blue);
+    }
+
+    .custom-rule-btn {
+      background-color: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #fff;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      font-family: var(--font);
+      transition: all 0.2s;
+    }
+
+    .custom-rule-btn:hover {
+      background-color: #475569;
+      border-color: var(--text-muted);
+    }
+
+    .report-ad-btn {
+      width: 100%;
+      background-color: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: var(--font);
+      transition: all 0.2s;
+    }
+
+    .report-ad-btn:hover {
+      color: #fff;
+      border-color: var(--text-muted);
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <div class="logo-container">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-3zm0 2.2l6.5 2.2v4.6c0 4.1-2.8 7.9-6.5 8.9V4.2z" />
+        </svg>
+      </div>
+      <h1 class="brand-title">ProShield</h1>
+    </div>
+    
+    <div class="status-panel">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">Protected</span>
+      <label class="switch">
+        <input type="checkbox" id="globalToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- STATS GRID -->
+  <div class="stats-grid">
+    <!-- Card 1 -->
+    <div class="card">
+      <span class="card-title">Ads Today</span>
+      <span class="card-value" id="adsToday">0</span>
+    </div>
+    <!-- Card 2 -->
+    <div class="card">
+      <span class="card-title">Trackers Today</span>
+      <span class="card-value" id="trackersToday">0</span>
+    </div>
+    <!-- Card 3 -->
+    <div class="card">
+      <span class="card-title">Data Saved Today</span>
+      <span class="card-value" id="dataToday">0.00 MB</span>
+    </div>
+    <!-- Card 4 -->
+    <div class="card">
+      <span class="card-title">Time Saved Today</span>
+      <span class="card-value" id="timeToday">0s</span>
+    </div>
+    <!-- Card 5 -->
+    <div class="card">
+      <span class="card-title">Lifetime Blocked</span>
+      <span class="card-value" id="totalLifetime">0</span>
+    </div>
+    <!-- Card 6 -->
+    <div class="card">
+      <span class="card-title">Total Data Saved</span>
+      <span class="card-value" id="totalDataLifetime">0.00 GB</span>
+    </div>
+    <!-- Card 7 -->
+    <div class="card">
+      <span class="card-title">Pages Protected</span>
+      <span class="card-value" id="pagesProtected">0</span>
+    </div>
+    <!-- Card 8 -->
+    <div class="card">
+      <span class="card-title">Privacy Grade</span>
+      <span class="card-value privacy-score-value" id="privacyGrade">A+</span>
+    </div>
+  </div>
+
+  <!-- CATEGORY TOGGLES -->
+  <div class="category-section">
+    <!-- Row 1: Ads -->
+    <div class="category-row">
+      <div class="category-info">
+        <div class="category-icon" style="color: var(--blue);">
+          <svg fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+          </svg>
+        </div>
+        <span class="category-label">Advertisements</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-ads" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+    
+    <!-- Row 2: Trackers -->
+    <div class="category-row">
+      <div class="category-info">
+        <div class="category-icon" style="color: var(--purple);">
+          <svg fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+        </div>
+        <span class="category-label">Trackers & Analytics</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-trackers" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Row 3: Malware -->
+    <div class="category-row">
+      <div class="category-info">
+        <div class="category-icon" style="color: var(--red);">
+          <svg fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z"/>
+          </svg>
+        </div>
+        <span class="category-label">Malware & Miners</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-malware" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Row 4: Social -->
+    <div class="category-row">
+      <div class="category-info">
+        <div class="category-icon" style="color: var(--green);">
+          <svg fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm4.3 14.3c-.39.39-1.02.39-1.41 0L12 13.41 9.11 16.3c-.39.39-1.02.39-1.41 0-.39-.39-.39-1.02 0-1.41L10.59 12 7.7 9.11c-.39-.39-.39-1.02 0-1.41.39-.39 1.02-.39 1.41 0L12 10.59l2.89-2.89c.39-.39 1.02-.39 1.41 0 .39.39.39 1.02 0 1.41L13.41 12l2.89 2.89c.38.38.38 1.02 0 1.41z"/>
+          </svg>
+        </div>
+        <span class="category-label">Social Trackers</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-social" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- CURRENT SITE SECTION -->
+  <div class="site-section">
+    <div class="site-header">
+      <span class="site-domain" id="siteDomain">No active page</span>
+      <span class="site-stats" id="siteStats">Blocked here: <span id="siteBlockedCount">0</span></span>
+    </div>
+    <button class="whitelist-btn" id="whitelistBtn">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+      </svg>
+      <span id="whitelistBtnText">Whitelist Site</span>
+    </button>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-actions">
+    <button class="dashboard-btn" id="openDashboardBtn">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10a2 2 0 01-2 2h-2a2 2 0 01-2-2zm9-4h-2a2 2 0 00-2 2v4a2 2 0 002 2h2a2 2 0 002-2v-4a2 2 0 00-2-2z"/>
+      </svg>
+      View Full Dashboard
+    </button>
+    
+    <div class="custom-rule-row">
+      <input type="text" class="custom-rule-input" id="customRuleInput" placeholder="block-domain.com">
+      <button class="custom-rule-btn" id="customRuleBtn">Block</button>
+    </div>
+
+    <button class="report-ad-btn" id="reportAdBtn">Report an Ad on this site</button>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span id="lastUpdated">Last sync: Just now</span>
+    <span>v1.0.0</span>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
